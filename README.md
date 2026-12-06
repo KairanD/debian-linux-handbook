@@ -1,8 +1,8 @@
 # Debian Linux Handbook
 
 - Written by: KairanD.
-- Version: 1.1.7.
-- Date: 2026/10/29.
+- Version: 1.1.8.
+- Date: 2026/12/06.
 - GNOME version: 48.
 - License: CC BY-SA 4.0. You may share and adapt the content with attribution, and derivative works must be released under the same license.
 
@@ -130,15 +130,14 @@ gsettings set org.gnome.mutter experimental-features "['variable-refresh-rate']"
 
 First, download Extension Manager (Matthew Jakeman) from the Software application. Activate "AppIndicator and KStatusNotifierItem Support" and "Dash to Dock" if not already active.
 
+Search and install Tiling Shell (domferr). It adds a snap window assistant (similar to Windows 11).
+
 If you're using a laptop, then you probably already have the brightness control active at the top right corner of your screen. However, for desktop users, it is currently necessary to use an extension. Browse and install "Brightness control using ddcutil" (themightydeity). Now open the Console application and do:
 ```
-sudo apt install ddcutil
-sudo modprobe i2c-dev
-sudo cp /usr/share/ddcutil/data/60-ddcutil-i2c.rules /etc/udev/rules.d
-sudo usermod $USER -aG i2c
-echo 'i2c-dev' | sudo tee -a /etc/modules-load.d/i2c.conf
+sudo pacman -S ddcutil
+sudo usermod -aG i2c $USER
 ```
-Now you'll have a working brightness control widget at your panel. Open its settings to configure the "button location" as "system menu".
+Reboot and now you'll have a working brightness control widget at your panel. Open its settings to configure the "button location" as "system menu".
 
 ### Hardware specific adjustments
 
@@ -166,6 +165,18 @@ sudo update-initramfs -u -k all
 
 Old Nvidia graphics cards can be a pain on Linux. If you have a laptop with one, such as the GT 740M my ASUS S46CB has, the best approach is to completely disable the card and use only integrated graphics. These cards are slow and their driver support has been terminated for a long time. Check my other repository and follow the instructions to disable yours: https://github.com/kairand/disable-nvidia-linux
 
+#### When dual booting
+
+If you have another disk with Windows installed (I recommend complete separate boot loaders), force Windows to use Coordinated Universal Time to avoid having UEFI time incompatibilities. On Windows, press Win + R. Type regedit and press Enter. Navigate to:
+```
+HKEY_LOCAL_MACHINE
+  \SYSTEM
+    \CurrentControlSet
+      \Control
+        \TimeZoneInformation
+```
+Right click and create a new DWORD (32-bit) value. Name it 'RealTimeIsUniversal' and set its value to 1 (hexadecimal or decimal).
+
 ## Applications
 
 ### Essential Flatpaks
@@ -178,13 +189,12 @@ These are the essential applications I always install on my computers.
 * LibreOffice (The Document Foundation): complete office suite.
 * Mission Center (Mission Center Developers): shows usage of system resources and open processes.
 * Rhythmbox (The Rhythmbox developers): complete music player for local files.
-* Solanum (Christopher Davis): pomodoro timer.
-* VLC (VideoLAN et al.): the universal media player, with amazing compatibility.
 
 ### Other Flatpaks
 
 These are other applications I use.
 
+* Android Studio (Android Open Source Project): IDE for Android app development.
 * Arduino IDE v2 (Arduino SA): default Arduino IDE.
 * Bottles (The Bottles Contributors): wine prefixes manager.
 * Boxes (The GNOME Project): virtual machines manager.
@@ -215,10 +225,12 @@ These are other applications I use.
 * Proton VPN (Proton AG): easy VPN application.
 * ProtonPlus (Vysp3r): software to manage proton versions.
 * Protontricks (Janne Pulkkinen): software to manage Steam's Proton game prefixes.
+* Solanum (Christopher Davis): easy to use pomodoro timer.
 * SoundConverter (Gautier Portet): multi format audio files converter.
 * Steam (Valve Corporation): Steam client.
 * Steam Link (Valve Corporation): application to receive straming signal from a Steam client.
 * Unity Hub (Unity Technologies): downloads and install versions of the Unity Editor for game making.
+* VLC (VideoLAN et al.): the universal media player, with amazing compatibility.
 * VSCodium (The VSCodium team): VSCode without Microsoft's telemetry.
 * WiVRn server (Guillaume Meunier, Patrick Nicolas et al): streaming tool for virtual and mixed reality headsets.
 * Xournal++ (Xournalpp Developers): note taking app for drawing tablets.
@@ -343,10 +355,11 @@ Then you need to enter the Meta Developers website (https://developers.meta.com/
 
 ### System
 
-- **System:** on screen tab, configure screen resolution and frequency (activate variable refresh rate if available) and activate night light (reducing the intensity to the first level). If you have more than one screen, move the numbered windows until they are in a great position. On energy tab, disable automatic screen turnoff, disable automatic suspension when connected to an outlet, and activate battery percentage show. On multitasking, disable the active corner and choose to show applications only from the current workspace. On appearance, change the wallpaper. On mouse and touchpad, disable mouse acceleration and configure sensibility as wanted. On system, activate the option to show the week day and change the name and picture of your user.
+- **System:** on screen tab, configure screen resolution and frequency (activate variable refresh rate if available), activate night light (reducing the intensity to the first level), and configure scaling (use 100% if your screen is 1080p or below). If you have more than one screen, move the numbered windows until they are in a great position. On energy tab, disable automatic screen turnoff, disable automatic suspension when connected to an outlet, and activate battery percentage show. On multitasking, disable the active corner and choose to show applications only from the current workspace. On appearance, change the wallpaper. On mouse and touchpad, disable mouse acceleration and configure sensibility as wanted. On system, activate the option to show the week day and change the name and picture of your user.
 - **General:** on the show applications view, sort your apps by alphabetical order. At the upper menu, click the clock, look for meteorology and choose your city.
 - **Adjustments:** on the Adjustments application, choose 0,90 as font scaling. Go to the "Windows" tab and activate maximize and minimize buttons.
 - **Dash to Dock:** position and size: disable autohide, choose size 36. Launchers: disable the options to show volumns and the recycling bin. Behavior: change the click action to "minimize or show previews", choose "alternate workspace" as rolling action. Appearance: activate the compact dock option, disable the option to show general view at boot, choose points as the window counting indicators with dominant color, change the dock color to black and fix opacity on 80%.
+- **Tiling Shell:** configure both spacing options to 6. Activate the option to maximize windows dragged to the top of the screen.
 - **GNOME Disks:** open the Disks application and format any additional drives with ext4, choosing an easy to remember label. Edit mount options: disable user defaults and enable "LABEL" as the identifier, so the disk will be automatically mounted and appear on Nautilus (the file explorer) with its label. You can also choose to "edit filesystem" of any partition and add or change a label.
 - **Software:** disable automatic Flatpak updates, disable automatic updates notifications.
 
@@ -480,6 +493,8 @@ Win32UltraLowLatencyMode=0
 ```
 
 #### The Elder Scrolls Online (AddOns)
+
+If the game starts with a black screen, open the game's installation folder and navigate to /game/client/shader_compiler. Copy d3dcompiler_47.dll one level up (placing it directly into the /game/client folder).
 
 Minion is available to install at the Software application to manage AddOns. The folder's default location is `/home/arch/.var/app/com.valvesoftware.Steam/.steam/steam/steamapps/compatdata/306130/pfx/drive_c/users/steamuser/Documents/Elder Scrolls Online/live/AddOns/`.
 
