@@ -1,8 +1,8 @@
 # Debian Linux Handbook
 
 - Written by: KairanD.
-- Version: 1.1.8.
-- Date: 2026/12/06.
+- Version: 1.1.9.
+- Date: 2026/12/16.
 - GNOME version: 48.
 - License: CC BY-SA 4.0. You may share and adapt the content with attribution, and derivative works must be released under the same license.
 
@@ -422,19 +422,19 @@ lsblk -f
 ```
 Then you need to unmount the partition (if you use LUKS to encrypt the drive, first open it using the key and then unmount the EXT4 partition inside LUKS). Change the path accordingly:
 ```
-sudo umount /dev/path
+sudo umount /mountpoint
 ```
 Now, let's verify, using the parameter -f to force a scan even if the drive seems clean (without issues):
 ```
-sudo fsck -f /dev/path
+sudo fsck -f /dev/mapper/identifier
 ```
 Check if any question about modifying the filesystem appears. To accept, type "y". If you want to automatically accept (this is dangerous, be careful), cancel the verification by pressing Ctrl + C and start it again adding the -y parameter:
 ```
-sudo fsck -fy /dev/path
+sudo fsck -fy /dev/mapper/identifier
 ```
 Then check the partition again to see if any issue remains (this may imply that the drive has some hardware-level damage, please always remember to do backups):
 ```
-sudo fsck -f /dev/path
+sudo fsck -f /dev/mapper/identifier
 ```
 
 ## Troubleshooting
