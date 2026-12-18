@@ -1,8 +1,8 @@
 # Debian Linux Handbook
 
 - Written by: KairanD.
-- Version: 1.1.9.
-- Date: 2026/12/16.
+- Version: 1.2.0.
+- Date: 2026/12/18.
 - GNOME version: 48.
 - License: CC BY-SA 4.0. You may share and adapt the content with attribution, and derivative works must be released under the same license.
 
@@ -32,24 +32,61 @@ After booting, choose "graphical expert install". Follow the instructions below 
 7. **Configure users and passwords:** do not allow login as root. Then create an user and set it with root permissions when asked.
 8. **Configure clock:** select the region in your country to configure the clock accordingly.
 9. **Detect disks:** just hit enter and wait.
-10. **Partition disks:** select the manual method. Select the disk to create a new GPT partition table. First, create a 1 GiB partition, with the EFI name, and select the option to use it as EFI system partition. Also mark it as bootable. Then create a new partition using the remaining space, using a easy to understand name such as "SSD1". Continue. The installer will complain about the lack of a swap partition. Refuse when asked to go back to the partitioning menu. Then choose to write changes to disk.
+10. **Partition disks:** select the manual method. Select the disk to create a new GPT partition table. First, create a 1 GiB partition, with the EFI name, and select the option to use it as EFI system partition. Also mark it as bootable. Then create a new partition using the remaining space, using an easy to understand name such as "SSD1". Continue. The installer will complain about the lack of a swap partition. Refuse when asked to go back to the partitioning menu. Then choose to write changes to disk.
 11. **Install base system:** just hit enter using the defaults and wait.
 12. **Configure the package manager:** select to use non-free firmwares and non-free applications. Don't activate APT source repositories.
 13. **Select and install software:** use the spacebar to keep only default system utilitaries active.
 14. **Install bootloader:** if your computer has an AMD64 UEFI (almost always the case for computers released after 2012), choose systemd-boot. For computers with mixed-mode UEFI (x86 UEFI with x64 processor), such as the Asus T100TA, choose GRUB. If you chose GRUB, select to don't execute os-prober automatically, to update the NVRAM variables and to force GRUB to the removable media path.
 15. **Finish the installation:** keep the defaults and continue.
 
+### Configure a SWAP method:
+
+After rebooting, the system will enter CLI mode. Enter your username and password and configure a swap space.
+
+#### ZRAM (for most computers):
+
+Update with `sudo apt update && sudo apt upgrade`. Now install this package:
+```
+sudo apt install systemd-zram-generator
+```
+By default, it will create a ZRAM device limited to 1/2 of the available RAM, or at least 4 GiB.
+
+#### Swapfile + ZSWAP (use only if you have less than 4 GB of RAM):
+
+I recommend using 1/4 of your available RAM, or at least 4 GiB. First, let's create the file ("8388608", in this example, means 8 GiB):
+```
+sudo dd if=/dev/zero of=/swapfile bs=1024 count=8388608 status=progress
+```
+A swapfile of 4 GiB would have half, it is, 4194304. Change the size accordingly:
+```
+sudo dd if=/dev/zero of=/swapfile bs=1024 count=4194304 status=progress
+```
+Then we need to set permissions, enable the swapfile and add it to the fstab file. Run each one of these commands, in sequence:
+```
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+Now let's activate zswap:
+```
+echo -n ' zswap.enabled=1' | sudo tee -a /etc/kernel/cmdline
+```
+And rebuild the boot entries:
+```
+sudo update-initramfs -u -k all
+```
+
+### Install a more updated kernel from the backports:
+
+Run this command:
+```
+sudo apt install -t stable-backports linux-image-amd64 linux-headers-amd64
+```
+
 ### Installing the desktop environment and basic packages
 
-After rebooting, the system will enter CLI mode. Enter your username and password and install the packages below. First, let's upgrade the APT sources to the new format:
-```
-sudo apt modernize-sources
-```
-Now, let's open our new created file:
-```
-sudo nano /etc/apt/sources.list.d/debian.sources
-```
-First, replace the word "trixie" with "stable". This way, the system will automatically update when a new Debian version is released. Also replace the ".gpg" key extension with the new ".pgp" format. Use Ctrl + O to save, and Ctrl + X to leave. Now we need to ensure the system is updated:
+Now we need to ensure the system is updated:
 ```
 sudo apt update && sudo apt upgrade
 ```
@@ -86,24 +123,6 @@ To add the Flathub repository, run this command on the Terminal application:
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 ```
 
-### Configure swapfile
-
-I recommend using 1/4 of your available RAM, or at least 4 GiB. First, let's create the file ("8388608", in this example, means 8 GiB):
-```
-sudo dd if=/dev/zero of=/swapfile bs=1024 count=8388608 status=progress
-```
-A swapfile of 4 GiB would have half, it is, 4194304. Change the size accordingly:
-```
-sudo dd if=/dev/zero of=/swapfile bs=1024 count=4194304 status=progress
-```
-Then we need to set permissions, enable the swapfile and add it to the fstab file. Run each one of these commands, in sequence:
-```
-sudo chmod 600 /swapfile
-sudo mkswap /swapfile
-sudo swapon /swapfile
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
-```
-
 ### Configure boot splash screen
 
 To hide text and show a graphical splash screen during boot or shutdown, run this command:
@@ -125,6 +144,7 @@ Debian 13 still uses GNOME 48. Variable refresh rate (VRR) is considered experim
 ```
 gsettings set org.gnome.mutter experimental-features "['variable-refresh-rate']"
 ```
+You can also use Dconf Editor (Flatpak) to do this.
 
 ### Extensions
 
@@ -132,9 +152,9 @@ First, download Extension Manager (Matthew Jakeman) from the Software applicatio
 
 Search and install Tiling Shell (domferr). It adds a snap window assistant (similar to Windows 11).
 
-If you're using a laptop, then you probably already have the brightness control active at the top right corner of your screen. However, for desktop users, it is currently necessary to use an extension. Browse and install "Brightness control using ddcutil" (themightydeity). Now open the Console application and do:
+If you're using a laptop, then you probably already have the brightness control active at the top right corner of your screen. However, for desktop users, it is currently necessary to use an extension. Browse and install "DDC Brightness Controller" (Lucas Oskorep). Now open the Console application and do:
 ```
-sudo pacman -S ddcutil
+sudo apt install ddcutil
 sudo usermod -aG i2c $USER
 ```
 Reboot and now you'll have a working brightness control widget at your panel. Open its settings to configure the "button location" as "system menu".
@@ -155,9 +175,12 @@ Note: Maxwell and Pascal support was ended by Nvidia. Your card will not work wi
 
 #### Computers with modern AMD GPUs
 
-If you have a current AMD GPU, such as the RX 7600 XT, the best drivers (open source) are already installed. However, there may be spikes during idle that heat the card a little. If that's the case, do and reboot:
+If you have a current AMD GPU, such as the RX 7600 XT, the best drivers (open source) are already installed. However, there may be spikes during idle that heat the card a little. If that's the case, run:
 ```
 echo 'options amdgpu ppfeaturemask=0xFFFF7777' | sudo tee -a /etc/modprobe.d/99-amdgpu-overdrive.conf
+```
+Now update the boot entries and reboot:
+```
 sudo update-initramfs -u -k all
 ```
 
@@ -438,6 +461,18 @@ sudo fsck -f /dev/mapper/identifier
 ```
 
 ## Troubleshooting
+
+### Modernizing sources
+
+First, let's upgrade the APT sources to the new format:
+```
+sudo apt modernize-sources
+```
+Now, let's open our new created file:
+```
+sudo nano /etc/apt/sources.list.d/debian.sources
+```
+First, replace the word "trixie" with "stable". This way, the system will automatically update when a new Debian version is released. Also replace the ".gpg" key extension with the new ".pgp" format. Use Ctrl + O to save, and Ctrl + X to leave.
 
 ### Broken cache on GNOME Software
 
